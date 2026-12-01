@@ -171,21 +171,23 @@ function setExpression(expression, animate = true) {
   void incoming.offsetWidth;
 
   window.requestAnimationFrame(() => {
-    if (token !== transitionToken) return;
+    window.requestAnimationFrame(() => {
+      if (token !== transitionToken) return;
 
-    outgoing.classList.remove("is-current", "is-prep");
-    outgoing.classList.add("is-leaving");
+      outgoing.classList.remove("is-current", "is-prep");
+      outgoing.classList.add("is-leaving");
 
-    incoming.classList.remove("is-prep");
-    incoming.classList.add("is-current");
+      incoming.classList.remove("is-prep");
+      incoming.classList.add("is-current");
 
-    activeLayer = incoming;
-    standbyLayer = outgoing;
+      activeLayer = incoming;
+      standbyLayer = outgoing;
 
-    if (nextExp === "angry" || nextExp === "blush") {
-      void characterMotion.offsetWidth;
-      characterMotion.classList.add(`fx-${nextExp}`);
-    }
+      if (nextExp === "angry" || nextExp === "blush") {
+        void characterMotion.offsetWidth;
+        characterMotion.classList.add(`fx-${nextExp}`);
+      }
+    });
   });
 }
 
@@ -318,7 +320,7 @@ $("backButton").addEventListener("click", (event) => {
   showPanel("questions");
 });
 $("resetButton").addEventListener("click", () => {
-  if (!confirm("모든 질문의 진행 상황을 초기화할까?")) return;
+  if (!confirm("모든 질문의 진행 상황을 초기화합니다.")) return;
   completed.clear();
   saveProgress();
   activeQuestion = null;
