@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Myeongjo:wght@400;700&display=swap');
+
+:root {
+  --ink: #51434a;
+  --muted: #9b858e;
+  --rose: #c98598;
+  --rose-dark: #a9657a;
+  --paper: #fffdfc;
+  --line: #eadde0;
+  --shadow: 0 18px 60px rgba(100, 65, 79, .10);
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  margin: 0; padding: 28px 18px;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(235, 199, 208, .34), transparent 34%),
+    radial-gradient(ellipse at 90% 88%, rgba(229, 215, 224, .42), transparent 32%),
+    #f7f1ef;
+  font-family: "Gowun Dodum", sans-serif;
+}
+button { font: inherit; color: inherit; }
+.game-shell { width: min(1080px, 100%); margin: 0 auto; }
+.topbar, .footer { display:flex; justify-content:space-between; align-items:center; color:#9b858e; }
+.topbar { padding: 0 5px 15px; font-size: 11px; letter-spacing: .22em; }
+.brand { display:flex; align-items:center; gap:9px; font-weight:bold; }
+.brand-mark { color:var(--rose); font-size:17px; }
+.chapter { letter-spacing:.16em; }
+.stage {
+  position:relative; min-height: min(760px, 78vw); height: min(760px, calc(100vh - 150px));
+  min-height: 650px; overflow:hidden; isolation:isolate;
+  border:1px solid rgba(224, 204, 210, .85); border-radius:22px;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.98) 0%, rgba(255,251,250,.96) 43%, rgba(246,235,236,.96) 100%);
+  box-shadow:var(--shadow);
+}
+.stage::before, .stage::after {
+  content:""; position:absolute; pointer-events:none; border:1px solid rgba(201,133,152,.17);
+  border-radius:50%; z-index:-1;
+}
+.stage::before { width:540px;height:540px;right:-230px;top:-250px; }
+.stage::after { width:380px;height:380px;left:-200px;bottom:-180px; }
+.ambient { position:absolute; border-radius:50%; filter:blur(2px); pointer-events:none; }
+.ambient-one { width:240px;height:240px;left:6%;top:18%; background:radial-gradient(circle,rgba(237,202,211,.27),transparent 70%); }
+.ambient-two { width:300px;height:300px;right:9%;bottom:12%; background:radial-gradient(circle,rgba(219,204,216,.28),transparent 70%); }
+.scene-label { position:absolute; left:38px; top:32px; font-size:9px; letter-spacing:.2em; color:#b39da5; }
+.character-wrap {
+  position:absolute; z-index:1; left:50%; bottom:0; transform:translateX(-50%);
+  width:min(59%, 570px); height:82%; display:flex; align-items:flex-end; justify-content:center;
+  pointer-events:none;
+}
+.character {
+  display:block; height:100%; width:100%; object-fit:contain; object-position:center bottom;
+  filter:drop-shadow(0 12px 16px rgba(83,55,65,.10));
+  opacity:1; transform:translateY(0) scale(1);
+  transition:opacity .24s ease, transform .32s cubic-bezier(.2,.75,.25,1);
+}
+.character.changing { opacity:0; transform:translateY(9px) scale(.985); }
+.panel {
+  position:absolute; z-index:3; left:50%; transform:translateX(-50%);
+  width:min(760px, calc(100% - 54px)); border:1px solid rgba(228,211,216,.92);
+  border-radius:17px; background:rgba(255,253,252,.91); backdrop-filter:blur(14px);
+  box-shadow:0 12px 38px rgba(93,61,73,.10);
+  animation:panel-in .42s cubic-bezier(.2,.75,.25,1) both;
+}
+.hidden { display:none !important; }
+.intro-panel { bottom:38px; padding:23px 28px 21px; text-align:center; }
+.eyebrow { margin:0 0 10px; color:#b28a98; font-size:9px; letter-spacing:.2em; }
+.narration { margin:0 0 18px; font-family:"Nanum Myeongjo",serif; font-size:21px; }
+.start-button {
+  border:0; border-radius:999px; padding:10px 21px; color:white; background:var(--rose);
+  font-size:12px; letter-spacing:.04em; cursor:pointer; transition:background .2s, transform .2s;
+}
+.start-button:hover { background:var(--rose-dark); transform:translateY(-2px); }
+.start-button span { margin-left:12px; }
+.question-panel { bottom:35px; padding:22px 25px 17px; }
+.panel-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.panel-heading h1 { margin:0; font:700 19px "Nanum Myeongjo",serif; }
+.progress { color:var(--rose-dark); font-size:12px; letter-spacing:.08em; }
+.question-list { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.question-button {
+  display:flex; align-items:center; gap:12px; min-height:52px; padding:10px 13px;
+  text-align:left; border:1px solid var(--line); border-radius:10px; background:#fff;
+  cursor:pointer; transition:background .2s,border-color .2s,transform .2s;
+}
+.question-button:hover { background:#fff7f8; border-color:#d9aebb; transform:translateY(-1px); }
+.question-button:disabled { opacity:.45; cursor:not-allowed; }
+.question-number { color:#c28b9c; font:italic 12px Georgia,serif; }
+.question-title { flex:1; font-size:12px; line-height:1.5; }
+.question-status { color:#a5a0a0; font-size:12px; }
+.question-button.done .question-status { color:#9b7180; }
+.question-button.locked { background:#faf7f7; }
+.unlock-note { margin:13px 0 0; color:#a9959c; font-size:10px; text-align:center; }
+.dialogue-panel { bottom:35px; padding:18px 24px 13px; cursor:pointer; }
+.dialogue-topline { display:flex; align-items:center; justify-content:space-between; padding-bottom:10px; border-bottom:1px solid #f0e6e8; }
+.speaker { font-size:10px; font-weight:bold; letter-spacing:.18em; color:var(--rose-dark); }
+.speaker i { margin-left:5px; font-style:normal; color:#d6a7b5; }
+.back-button { border:0; background:transparent; color:#a78d96; font-size:10px; cursor:pointer; }
+.back-button:hover { color:var(--rose-dark); }
+.dialogue-copy { position:relative; min-height:76px; padding:17px 22px 13px 0; outline:none; }
+.dialogue-copy p { margin:0; font:16px/1.9 "Nanum Myeongjo",serif; white-space:pre-wrap; }
+.next-indicator {
+  position:absolute; right:2px; bottom:12px; color:var(--rose); font-size:10px;
+  opacity:0; transform:translateY(-2px); transition:opacity .2s;
+}
+.next-indicator.visible { opacity:1; animation:blink 1.1s ease-in-out infinite; }
+.dialogue-footer { display:flex; justify-content:space-between; color:#b5a3a9; font-size:9px; letter-spacing:.13em; }
+.bottom-decoration {
+  position:absolute; bottom:14px; left:0; right:0; text-align:center;
+  color:#c2aab2; font:9px Georgia,serif; letter-spacing:.23em; pointer-events:none;
+}
+.bottom-decoration span { color:#d5a9b7; margin:0 7px; }
+.tiny-star { position:absolute; color:#d5a9b7; z-index:0; }
+.star-one { top:23%; right:15%; font-size:17px; }
+.star-two { top:37%; left:13%; font-size:21px; }
+.footer { padding:13px 5px 0; font-size:9px; letter-spacing:.15em; }
+.footer button { border:0; background:transparent; color:#a58e96; font-size:10px; cursor:pointer; }
+.footer button:hover { color:var(--rose-dark); }
+@keyframes panel-in { from { opacity:0; transform:translate(-50%,12px); } to { opacity:1; transform:translate(-50%,0); } }
+@keyframes blink { 0%,100% { opacity:.25; transform:translateY(-1px); } 50% { opacity:1; transform:translateY(2px); } }
+@media (max-width:650px) {
+  body { padding:10px; }
+  .topbar { padding:5px 5px 12px; }
+  .stage { height:calc(100svh - 92px); min-height:620px; border-radius:16px; }
+  .scene-label { left:18px; top:20px; font-size:8px; }
+  .character-wrap { width:95%; height:72%; bottom:0; }
+  .panel { width:calc(100% - 22px); }
+  .intro-panel { bottom:22px; padding:19px 17px; }
+  .narration { font-size:18px; }
+  .question-panel { bottom:22px; padding:18px 14px 13px; }
+  .panel-heading h1 { font-size:17px; }
+  .question-list { grid-template-columns:1fr; gap:7px; }
+  .question-button { min-height:45px; padding:8px 11px; }
+  .unlock-note { font-size:9px; }
+  .dialogue-panel { bottom:22px; padding:15px 16px 12px; }
+  .dialogue-copy { min-height:88px; padding-top:14px; }
+  .dialogue-copy p { font-size:14px; line-height:1.85; }
+  .bottom-decoration { bottom:7px; font-size:8px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
