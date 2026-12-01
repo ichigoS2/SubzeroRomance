@@ -30,19 +30,35 @@ const questions = [
   {
     id: 4,
     title: "왜 그러고 다녀? 여장한 거야?",
-    expression: "angry",
+    expression: "answer",
     pages: [
-      "... 아무 의미도 이유도 없다고 했잖아.",
-      "한 번만 더 여장 타령 하면 오늘 밤엔 난방도 안 되는 얼음장 같은 침실에서 혼자 재운다."
+      {
+        text: "... 아무 의미도 이유도 없다고 했잖아.",
+        expression: "answer"
+      },
+      {
+        text: "한 번만 더 여장 타령 하면 오늘 밤엔 난방도 안 되는 얼음장 같은 침실에서 혼자 재운다.",
+        expression: "angry"
+      }
     ]
   },
   {
     id: 5,
     title: "하고 싶은 말은?",
-    expression: "blush",
+    expression: "answer",
     pages: [
-      "라스트 스퍼 바닥 다 뒤져도 나만 한 인간 난로는 못 구해.",
-      "그러니까 얼어 죽거나 총 맞아 죽을 멍청한 짓은 절대 하지 말고, 그냥... 봄이 올 때까지 같이 있어."
+      {
+        text: "라스트 스퍼 바닥 다 뒤져도 나만 한 인간 난로는 못 구해.",
+        expression: "answer"
+      },
+      {
+        text: "그러니까 얼어 죽거나 총 맞아 죽을 멍청한 짓은 절대 하지 말고,",
+        expression: "answer"
+      },
+      {
+        text: "그냥... 봄이 올 때까지 같이 있어.",
+        expression: "blush"
+      }
     ]
   }
 ];
@@ -54,7 +70,14 @@ const imageByExpression = {
   blush: "assets/sasha_blush.webp"
 };
 
+// 표정 전환 시 깜빡임이 없도록 이미지 미리 로드
+Object.values(imageByExpression).forEach((src) => {
+  const preload = new Image();
+  preload.src = src;
+});
+
 const $ = (id) => document.getElementById(id);
+const stage = $("stage");
 const introPanel = $("introPanel");
 const questionPanel = $("questionPanel");
 const dialoguePanel = $("dialoguePanel");
@@ -67,6 +90,8 @@ const unlockNote = $("unlockNote");
 const dialogueCounter = $("dialogueCounter");
 
 const STORAGE_KEY = "sasha-last-spur-progress-v1";
+const FX_CLASSES = ["fx-angry", "fx-blush", "fx-answer", "fx-normal"];
+
 let completed = new Set();
 let activeQuestion = null;
 let pageIndex = 0;
@@ -75,6 +100,7 @@ let fullText = "";
 let visibleLength = 0;
 let isTyping = false;
 let view = "intro";
+let currentExpression = null;
 
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -85,27 +111,39 @@ function saveProgress() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed])); } catch (_) {}
 }
 
-function setExpression(expression) {
-  const nextSrc = imageByExpression[expression] || imageByExpression.normal;
-  if (character.getAttribute("src") === nextSrc) return;
-  character.classList.add("changing");
-  window.setTimeout(() => {
-    character.src = nextSrc;
-    character.onload = () => character.classList.remove("changing");
-    window.setTimeout(() => character.classList.remove("changing"), 80);
-  }, 180);
+function setExpression(expression, animate = true) {
+  const nextExp = imageByExpression[expression] ? expression : "normal";
+  const nextSrc = imageByExpression[nextExp];
+
+  if (currentExpression === nextExp && character.getAttribute("src") === nextSrc) {
+    return;
+  }
+
+  currentExpression = nextExp;
+  character.src = nextSrc;
+  character.classList.toggle("is-blush", nextExp === "blush");
+  character.classList.remove(...FX_CLASSES);
+
+  if (animate) {
+    void character.offsetWidth;
+    character.classList.add(`fx-${nextExp}`);
+  }
 }
 
-function showPanel(name) {
+function showPanel(name, animateExpression = true) {
   view = name;
+  stage.classList.remove("view-intro", "view-questions", "view-dialogue");
+  stage.classList.add(`view-${name}`);
+
   introPanel.classList.toggle("hidden", name !== "intro");
   questionPanel.classList.toggle("hidden", name !== "questions");
   dialoguePanel.classList.toggle("hidden", name !== "dialogue");
+
   if (name === "intro") {
-    setExpression("angry");
+    setExpression("angry", animateExpression);
     $("sceneLabel").textContent = "A SMALL TOWN AT THE END OF THE WORLD";
   } else if (name === "questions") {
-    setExpression("normal");
+    setExpression("normal", animateExpression);
     $("sceneLabel").textContent = "A MOMENT WITH SASHA";
     renderQuestions();
   }
@@ -115,7 +153,7 @@ function renderQuestions() {
   const firstFourDone = [1,2,3,4].every(id => completed.has(id));
   progress.textContent = `${[1,2,3,4].filter(id => completed.has(id)).length} / 4`;
   questionList.innerHTML = "";
-  questions.forEach((q, index) => {
+  questions.forEach((q) => {
     if (q.id === 5 && !firstFourDone) return;
     const done = completed.has(q.id);
     const button = document.createElement("button");
@@ -141,7 +179,6 @@ function startQuestion(id) {
   pageIndex = 0;
   showPanel("dialogue");
   $("sceneLabel").textContent = `QUESTION 0${id}`;
-  setExpression(q.expression);
   showPage();
 }
 
@@ -149,12 +186,19 @@ function showPage() {
   clearInterval(typingTimer);
   const q = activeQuestion;
   if (!q) return;
-  fullText = q.pages[pageIndex];
+
+  const rawPage = q.pages[pageIndex];
+  const pageText = typeof rawPage === "string" ? rawPage : rawPage.text;
+  const pageExpression = (typeof rawPage === "object" && rawPage.expression) || q.expression || "normal";
+
+  setExpression(pageExpression, true);
+
+  fullText = pageText;
   visibleLength = 0;
   isTyping = true;
   dialogueText.textContent = "";
   nextIndicator.classList.remove("visible");
-  dialogueCounter.textContent = `${String(pageIndex + 1).padStart(2,"0")} / ${String(q.pages.length).padStart(2,"0")}`;
+  dialogueCounter.textContent = `${String(pageIndex + 1).padStart(2, "0")} / ${String(q.pages.length).padStart(2, "0")}`;
   typingTimer = window.setInterval(() => {
     visibleLength += 1;
     dialogueText.textContent = fullText.slice(0, visibleLength);
@@ -206,6 +250,7 @@ $("resetButton").addEventListener("click", () => {
   saveProgress();
   activeQuestion = null;
   clearInterval(typingTimer);
-  showPanel("intro");
+  showPanel("intro", true);
 });
-showPanel("intro");
+
+showPanel("intro", false);
