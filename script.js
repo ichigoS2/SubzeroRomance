@@ -4,10 +4,26 @@ const questions = [
     title: "이 세계는 대체 어떻게 되어먹은 거야?",
     expression: "answer",
     pages: [
-      "31년에 여름이 그냥 증발했어. 그 뒤로 5년 내내 겨울이야.",
-      "그다음 해부터 주정부, 방위군, 보안관 순서로 하나씩 사라졌지.",
-      "우린 지금 미네소타 최북단 라스트 스퍼라는 얼어붙은 깡촌에 갇혀 있어.",
-      "달러는 불쏘시개만도 못한 쓰레기고 총알이랑 장작이 돈이야. 옆집 사람이 얼어 죽어도 콩 통조림 하나 건지겠다고 시체나 뒤지는 꼴이지."
+      {
+        text: "31년에 여름이 그냥 증발했어. 그 뒤로 5년 내내 겨울이야.",
+        expression: "answer",
+        effect: "sigh"
+      },
+      {
+        text: "그다음 해부터 주정부, 방위군, 보안관 순서로 하나씩 사라졌지.",
+        expression: "normal",
+        effect: "nod"
+      },
+      {
+        text: "우린 지금 미네소타 최북단 라스트 스퍼라는 얼어붙은 깡촌에 갇혀 있어.",
+        expression: "answer",
+        effect: "sigh"
+      },
+      {
+        text: "달러는 불쏘시개만도 못한 쓰레기고 총알이랑 장작이 돈이야. 옆집 사람이 얼어 죽어도 콩 통조림 하나 건지겠다고 시체나 뒤지는 꼴이지.",
+        expression: "angry",
+        effect: "scowl"
+      }
     ]
   },
   {
@@ -112,7 +128,7 @@ const progress = $("progress");
 const dialogueCounter = $("dialogueCounter");
 
 const STORAGE_KEY = "sasha-last-spur-progress-v1";
-const MOTION_FX = ["fx-angry", "fx-blush"];
+const MOTION_FX = ["fx-angry", "fx-blush", "fx-sigh", "fx-nod", "fx-scowl"];
 
 let completed = new Set();
 let activeQuestion = null;
@@ -142,11 +158,20 @@ function clearTypingTimers() {
   clearInterval(typingTimer);
 }
 
-function setExpression(expression, animate = true) {
+function triggerMotion(fxName) {
+  characterMotion.classList.remove(...MOTION_FX);
+  if (!fxName) return;
+  void characterMotion.offsetWidth;
+  characterMotion.classList.add(`fx-${fxName}`);
+}
+
+function setExpression(expression, animate = true, effect = null) {
   const nextExp = imageByExpression[expression] ? expression : "normal";
   const nextSrc = imageByExpression[nextExp];
+  const isSame = currentExpression === nextExp && activeLayer.getAttribute("src") === nextSrc;
 
-  if (currentExpression === nextExp && activeLayer.getAttribute("src") === nextSrc) {
+  if (isSame) {
+    if (animate && effect) triggerMotion(effect);
     return;
   }
 
@@ -183,10 +208,8 @@ function setExpression(expression, animate = true) {
       activeLayer = incoming;
       standbyLayer = outgoing;
 
-      if (nextExp === "angry" || nextExp === "blush") {
-        void characterMotion.offsetWidth;
-        characterMotion.classList.add(`fx-${nextExp}`);
-      }
+      const fxToPlay = effect || (nextExp === "angry" || nextExp === "blush" ? nextExp : null);
+      if (fxToPlay) triggerMotion(fxToPlay);
     });
   });
 }
@@ -256,8 +279,9 @@ function showPage(startDelay = 0) {
   const rawPage = q.pages[pageIndex];
   const pageText = typeof rawPage === "string" ? rawPage : rawPage.text;
   const pageExpression = (typeof rawPage === "object" && rawPage.expression) || q.expression || "normal";
+  const pageEffect = (typeof rawPage === "object" && rawPage.effect) || null;
 
-  setExpression(pageExpression, true);
+  setExpression(pageExpression, true, pageEffect);
 
   fullText = pageText;
   visibleLength = 0;
@@ -320,7 +344,7 @@ $("backButton").addEventListener("click", (event) => {
   showPanel("questions");
 });
 $("resetButton").addEventListener("click", () => {
-  if (!confirm("모든 질문의 진행 상황을 초기화합니다.")) return;
+  if (!confirm("모든 질문의 진행 상황을 초기화할까?")) return;
   completed.clear();
   saveProgress();
   activeQuestion = null;
